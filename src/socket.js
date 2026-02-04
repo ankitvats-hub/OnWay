@@ -23,8 +23,10 @@ function initSocket(server) {
 
   io.on("connection", (socket) => {
     console.log("Client Connected:", socket.id);
+    
 
     socket.on("user_join", (userId) => {
+      
       if (!userId) return;
 
       const uid = userId.toString();
@@ -35,6 +37,7 @@ function initSocket(server) {
     });
 
     socket.on("pilot_online", async (pilotId) => {
+      
       if (!pilotId) return;
 
       onlinePilots[pilotId] = socket.id;

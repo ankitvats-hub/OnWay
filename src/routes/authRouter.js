@@ -6,7 +6,8 @@ const {
     verifyOtpController,
     sendOtpPhoneController,
     verifyOtpPhoneController,sendOtp,
-    verifyOtp
+    verifyOtp,Riderlogin,
+    Riderlogout
 } = require('../controller/authController');
 
 const authRouter = express.Router();
@@ -14,6 +15,8 @@ const authRouter = express.Router();
 
 authRouter.post('/login', login);
 authRouter.post('/logout', logout);
+authRouter.post('/rider-login', Riderlogin);
+authRouter.post('/rider-logout', Riderlogout);
 
 
 authRouter.post('/send-otp', sendOtpController);

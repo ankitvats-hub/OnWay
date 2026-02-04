@@ -1,5 +1,5 @@
 const { findUser, setOTP, verifyOTP, clearOTP, createUser ,findUserByPhone, clearOTP2,setPhoneOTP, verifyPhoneOTP} = require('../repository/userRepository');
-const { findRiderByPhone,riderOtpVerify ,setRiderOTP} = require('../repository/riderRepository');
+const { findRiderByPhone,riderOtpVerify ,setRiderOTP,findRider} = require('../repository/riderRepository');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { JWT_SECRET, JWT_EXPIRY ,GMAIL_PASS,GMAIL_USER,TWILIO_SID,TWILIO_AUTH_TOKEN,TWILIO_PHONE} = require("../config/serverConfig");
@@ -34,6 +34,38 @@ async function loginUser(authDetails) {
         userData: {
             email: user.email,
             firstName: user.firstName,
+        }
+    };
+}
+
+//pilot login function
+async function loginRider(authDetails) {
+    const email = authDetails.email;
+    const plainPassword = authDetails.password;
+
+    const user = await findRider({ email });
+    
+    if (!user) throw { message: "No user found with the given email", statusCode: 404 };
+
+    const isPasswordValidated = await bcrypt.compare(plainPassword, user.password);
+    if (!isPasswordValidated) throw { message: "Invalid password, please try again", statusCode: 401 };
+
+    const userRole = user.role ? user.role : "USER";
+
+    const token = jwt.sign({ email: user.email, id: user._id, role: userRole }, JWT_SECRET, {
+        expiresIn: JWT_EXPIRY
+    });
+   
+
+    return {
+        token,
+        userRole,
+        userData: {
+            email: user.email,
+            firstName: user.fullName,
+            id: user._id,
+            phoneNumber: user.phoneNumber
+
         }
     };
 }
@@ -158,5 +190,5 @@ module.exports = {
     verifyUserOTP,
     sendPhoneOTP,
     verifyPhoneUserOTP,sendRiderOTP,
-    verifyRiderOTP
+    verifyRiderOTP,loginRider
 };

@@ -4,7 +4,7 @@ const {
     verifyUserOTP,
     sendPhoneOTP,
     verifyPhoneUserOTP,sendRiderOTP,
-    verifyRiderOTP
+    verifyRiderOTP,loginRider
 } = require("../services/authService");
 
 const { COOKIE_SECURE } = require("../config/serverConfig");
@@ -38,6 +38,49 @@ async function login(req, res) {
 
 
 async function logout(req, res) {
+    res.cookie("authToken", "", {
+        httpOnly: true,
+        secure: COOKIE_SECURE,
+        sameSite: COOKIE_SECURE ? "none" : "lax",
+        maxAge: 0,
+    });
+
+    res.status(200).json({
+        success: true,
+        message: "Log out successful",
+        data: {}
+    });
+}
+// pilot login ar logout 
+async function Riderlogin(req, res) {
+    try {
+        const response = await loginRider(req.body);
+       
+
+        res.cookie("authToken", response.token, {
+            httpOnly: true,
+            secure: COOKIE_SECURE,
+            sameSite: COOKIE_SECURE ? "none" : "lax",
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+        });
+
+        res.status(200).json({
+            success: true,
+            message: "Logged in successfully",
+            data: response,
+        });
+
+    } catch (error) {
+        res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message || "Login failed",
+            data: {},
+        });
+    }
+}
+
+
+async function Riderlogout(req, res) {
     res.cookie("authToken", "", {
         httpOnly: true,
         secure: COOKIE_SECURE,
@@ -198,5 +241,7 @@ module.exports = {
     sendOtpPhoneController,
     verifyOtpPhoneController,
     sendOtp,
-    verifyOtp
+    verifyOtp,
+    Riderlogin,
+    Riderlogout
 };

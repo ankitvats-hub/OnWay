@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const bcrypt = require("bcrypt");
 
 const riderSchema = new mongoose.Schema({
   fullName: { type: String, required: true },
@@ -42,5 +43,17 @@ const riderSchema = new mongoose.Schema({
   status: { type: String, default: "pending" },
   socketId: { type: String }
 });
+riderSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) return next(); 
+  try {
+    const hashedPassword = await bcrypt.hash(this.password, 10);
+    this.password = hashedPassword;
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
+
 
 module.exports = mongoose.model("Rider", riderSchema);
