@@ -2,10 +2,20 @@ const { findUser, setOTP, verifyOTP, clearOTP, createUser ,findUserByPhone, clea
 const { findRiderByPhone,riderOtpVerify ,setRiderOTP,findRider} = require('../repository/riderRepository');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const { JWT_SECRET, JWT_EXPIRY ,GMAIL_PASS,GMAIL_USER,TWILIO_SID,TWILIO_AUTH_TOKEN,TWILIO_PHONE} = require("../config/serverConfig");
+const {
+  GMAIL_PASS,
+  GMAIL_USER,
+  TWILIO_SID,
+  TWILIO_AUTH_TOKEN,
+  TWILIO_PHONE,
+  JWT_SECRET: CONFIG_JWT_SECRET,
+  JWT_EXPIRY: CONFIG_JWT_EXPIRY,
+} = require("../config/serverConfig");
 const nodemailer = require('nodemailer');
 const twilio = require("twilio");
 const client = twilio(TWILIO_SID, TWILIO_AUTH_TOKEN);
+const JWT_SECRET = CONFIG_JWT_SECRET || "ankt";
+const JWT_EXPIRY = CONFIG_JWT_EXPIRY || "1h";
 
 function generateOTP() {
   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -32,6 +42,7 @@ async function loginUser(authDetails) {
         token,
         userRole,
         userData: {
+            id: user._id,
             email: user.email,
             firstName: user.firstName,
         }
@@ -108,7 +119,11 @@ async function verifyUserOTP(email, otp) {
 
     return {
         token,
-        userData: { email: user.email, firstName: user.firstName }
+        userData: {
+          id: user._id,
+          email: user.email,
+          firstName: user.firstName,
+        }
     };
 }
 

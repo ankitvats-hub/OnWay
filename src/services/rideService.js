@@ -1,6 +1,6 @@
 
 const axios = require('axios');
-const GOOGLE_API_KEY = process.env.GOOGLE_MAPS_API_KEY;
+const GOOGLE_API_KEY ='AIzaSyCf8JjzO7KQDALgoIc60VGs0iuoNstW7wU';
 
 const { createRide, updateRide } = require('../repository/rideRepository');
 const { getIO } = require('../socket');
@@ -17,7 +17,7 @@ async function getRideEstimate(pickup, drop) {
   try {
     const url = `https://maps.googleapis.com/maps/api/distancematrix/json?origins=${encodeURIComponent(
       pickup
-    )}&destinations=${encodeURIComponent(drop)}&key=${process.env.GOOGLE_MAPS_API_KEY}`;
+    )}&destinations=${encodeURIComponent(drop)}&key=${GOOGLE_API_KEY}`;
 
     const { data } = await axios.get(url);
 
@@ -53,6 +53,7 @@ async function getRideEstimate(pickup, drop) {
 
 async function createRideAndGenerateSlip({
   userId,
+  userContactNumber = null,
   pickup,
   drop,
   vehicleType = "bike",
@@ -69,6 +70,7 @@ async function createRideAndGenerateSlip({
   
   const rideObj = {
     userId: userId || null,
+    userContactNumber: userContactNumber || null,
     driverId: assignedDriverId || null,
 
     pickup: { address: pickup },
@@ -109,7 +111,8 @@ async function createRideAndGenerateSlip({
     fare,
     vehicleType,
     createdAt: savedRide.createdAt,
-    userId: userId || null
+    userId: userId || null,
+    userContactNumber: userContactNumber || null,
   };
 
   

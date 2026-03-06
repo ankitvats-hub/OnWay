@@ -3,7 +3,7 @@ const mongoose=require('mongoose')
 
 const connectDB=async()=>{
     try{
-        await mongoose.connect('mongodb+srv://ashishkaushik2025:754odfkFw3dVvOWl@onway.xle55rj.mongodb.net/?retryWrites=true&w=majority&appName=OnWay')
+        await mongoose.connect('mongodb://localhost:27017/')
         console.log('Database connected successfully')
     }catch(err){
         console.log('Database connection failed')
